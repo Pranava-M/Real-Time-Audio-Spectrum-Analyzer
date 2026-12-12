@@ -1,0 +1,17 @@
+# Keil µVision build output
+Objects/
+Listings/
+*.o
+*.d
+*.crf
+*.axf
+*.lst
+*.map
+*.htm
+*.dep
+*.uvguix.*
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/

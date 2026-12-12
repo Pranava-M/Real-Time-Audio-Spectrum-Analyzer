@@ -233,6 +233,13 @@ checked against a PC test harness. Add your own measured results here, for examp
 - A noise-gate mode so the bars react only to real sound.
 - DMA for the ADC and the SPI transfers, to free the CPU further.
 
-## License
+## Acknowledgement
 
-Amrita Vishwa Vidyapeetham
+Built as the case study for the Embedded Systems course at Amrita Vishwa Vidyapeetham.
+
+---
+
+### Author
+
+**Pranav Machireddy** — B.Tech Computer Science and Engineering, Amrita Vishwa Vidyapeetham  
+[Portfolio](https://pranav-machireddy.netlify.app) · [LinkedIn](https://www.linkedin.com/in/pranav-machireddy-554163311) · [GitHub](https://github.com/Pranava-M)
