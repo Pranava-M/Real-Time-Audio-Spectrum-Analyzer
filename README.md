@@ -128,14 +128,13 @@ TX and RX are crossed: module TXD goes to PA10, module RXD goes to PA9.
 2. **Project → New µVision Project**. Choose device **STM32F401CCUx** (or **CEUx** to match your chip).
 3. In **Manage Run-Time Environment**, tick only **CMSIS → CORE** and **Device → Startup**. Do not add any HAL components.
 4. Add the source file(s):
-   - **Single file:** add `STM32F401_Spectrum_Analyzer_main .c` only.
-   - **Multi-file:** add all `.c` files from `src/` and put `.\src` in the include path.
+   - Add **one** firmware file: `STM32F401_Spectrum_Analyzer_main_32bars.c` (32 bars), or
+     `main_with_bar_menu.c` if you want the 8 / 16 / 32 bar menu. Each is a complete single-file build.
 5. **Options for Target (Alt+F7)**
    - Target: Xtal = **25.0 MHz**, Floating Point Hardware = **Single Precision**, ARM Compiler V6.
    - C/C++: optimisation **-O1** or **-O2**; leave "Define" empty (add `STM32F401xC` only if Keil asks for a device).
    - Debug: **ST-Link Debugger**, port SW. Flash Download: tick **Reset and Run**.
 6. **Build (F7)**, then **Download (F8)**.
-7. **If bar menu is required (8 16 and 32 bars) the use file 'main_with_bar_menu.c'**
 Build size is about 20 KB flash and 17 KB RAM.
 
 ## Usage
@@ -174,21 +173,33 @@ F=0440Hz L=063% B=00012357899875321000001233210000
 
 ```
 .
-├── README.md
-├── STM32F401_Spectrum_Analyzer_main.c or main_with_bar_menu.c(for menu of bars(8 16 32 bars))                 single-file version (paste into Keil)
-├── src/                    multi-file version of the same firmware
-│   ├── board.h             pin map and constants
-│   ├── bsp.c / bsp.h       clock, SysTick, GPIO, LEDs, buttons, TIM2 + ADC1
-│   ├── uart_bt.c / .h      HC-05 driver (USART1, ring buffers)
-│   ├── ili9341.c / lcd.h   TFT driver (SPI1)
-│   ├── gfx.c / .h, font5x7.c / .h   rectangles and text
-│   ├── spectrum.c / .h     DC removal, window, FFT, bars, peak frequency
-│   ├── ui.c / .h           screen layout and drawing
-│   └── main.c              start-up and main loop
-└── docs/
-    ├── CODE_EXPLAINED.md   detailed explanation of the code
-    └── images/             add your photos, screenshots and wiring diagram here
+├── STM32F401_Spectrum_Analyzer_main_32bars.c   firmware, 32 bars (single file, paste into Keil)
+├── main_with_bar_menu.c                        same firmware with an 8 / 16 / 32 bar menu
+├── tests/
+│   ├── spectrum_test.c     host test for the FFT, bars and levels
+│   └── run.sh              builds the spectrum module from both firmware files and runs it
+├── Real-Time Audio Spectrum Analyzer on STM32F401 - Project Report.docx
+├── schematic diagram.pdf
+└── state_diagram.pdf
 ```
+
+Each firmware file is split into sections (`board.h`, `bsp.c`, `uart_bt.c`, `ili9341.c`,
+`gfx.c`, `spectrum.c`, `ui.c`, `main.c`) marked with banner comments, so you can find a module
+by searching for its name.
+
+## Tests
+
+The signal-processing part (DC removal, Hann window, 512-point FFT, log-spaced bars, peak
+frequency, dBFS levels and clip detection) runs on a PC as well as on the STM32. The test feeds
+it pure tones and checks that each one shows up at the right frequency, in the right bar, at full
+scale; that an overdriven input is flagged as clipped; and that silence reads as silence.
+
+```bash
+bash tests/run.sh
+```
+
+It needs only `gcc` and runs against both firmware files. GitHub Actions runs it on every push and
+pull request. The hardware parts (ADC, TFT, Bluetooth, buttons) still need the board.
 
 ## Case-study requirements
 
@@ -218,8 +229,8 @@ F=0440Hz L=063% B=00012357899875321000001233210000
 
 ## Project status
 
-The firmware compiles cleanly with `arm-none-eabi-gcc` and the FFT and drawing code were
-checked against a PC test harness. Add your own measured results here, for example:
+The firmware compiles cleanly with `arm-none-eabi-gcc`, and the FFT and bar code is checked by
+the host test in `tests/` (see [Tests](#tests)). Add your own measured results here, for example:
 
 | Test tone | Displayed peak |
 |---|---|
