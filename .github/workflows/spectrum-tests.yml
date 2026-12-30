@@ -1,0 +1,25 @@
+name: Spectrum regression tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-regression:
+    name: Host-side spectrum tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up GCC
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc
+      - name: Run spectrum tests for both firmware variants
+        run: bash tests/run.sh
