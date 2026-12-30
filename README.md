@@ -189,17 +189,27 @@ by searching for its name.
 
 ## Tests
 
-The signal-processing part (DC removal, Hann window, 512-point FFT, log-spaced bars, peak
-frequency, dBFS levels and clip detection) runs on a PC as well as on the STM32. The test feeds
-it pure tones and checks that each one shows up at the right frequency, in the right bar, at full
-scale; that an overdriven input is flagged as clipped; and that silence reads as silence.
+The signal-processing module is tested on a PC using synthetic 12-bit ADC sample blocks. The
+host regression suite runs against the spectrum implementation extracted from both firmware
+variants and checks:
+
+- 8-, 16-, and 32-bar layouts cover bins 1 through Nyquist without gaps or empty bars.
+- Low-, mid-, and high-frequency sine waves map to the expected bar and peak frequency.
+- Non-bin-centred tones exercise parabolic peak interpolation.
+- DC-offset removal and low-amplitude signal handling.
+- Overdrive and ADC-rail clipping detection.
+- Constant-input silence and deterministic in-range noise produce valid metrics.
+
+Run locally with Bash and GCC:
 
 ```bash
 bash tests/run.sh
 ```
 
-It needs only `gcc` and runs against both firmware files. GitHub Actions runs it on every push and
-pull request. The hardware parts (ADC, TFT, Bluetooth, buttons) still need the board.
+GitHub Actions runs the same command on pushes, pull requests, and manual workflow dispatch.
+These host tests validate signal processing; physical checks of ADC timing, the TFT, Bluetooth,
+buttons, and LEDs still require the STM32 hardware. See [Hardware](#hardware) and
+[Troubleshooting](#troubleshooting) before performing board-level validation.
 
 ## Case-study requirements
 
