@@ -17,9 +17,7 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up GCC
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes gcc
+      - name: Verify GCC is available
+        run: gcc --version
       - name: Run spectrum tests for both firmware variants
         run: bash tests/run.sh
