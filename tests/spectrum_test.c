@@ -7,6 +7,11 @@
 #include <stdint.h>
 #include "spectrum.c"
 
+/* The 32-bar firmware has a fixed layout; only the menu build can change it. */
+#ifndef HAS_BAR_MENU
+static uint32_t spectrum_num_bars(void) { return SPEC_NUM_BARS; }
+#endif
+
 static spectrum_result_t r;
 static uint16_t raw[SPEC_FFT_N];
 
@@ -50,7 +55,9 @@ static int check_tone(float hz, float amp, float offset, float tolerance_hz) {
 }
 
 static int check_bar_layout(uint32_t count) {
+#ifdef HAS_BAR_MENU
     spectrum_set_bars(count);
+#endif
     if (spectrum_num_bars() != count ||
         spectrum_bar_first_bin(0u) != 1u ||
         spectrum_bar_end_bin(count - 1u) != SPEC_FFT_N / 2u) {
@@ -92,14 +99,18 @@ int main(void) {
     int ok = 1;
 
     /* The selectable display layouts must cover every positive-frequency bin. */
+#ifdef HAS_BAR_MENU
     if (!check_bar_layout(8u)) ok = 0;
     if (!check_bar_layout(16u)) ok = 0;
+#endif
     if (!check_bar_layout(32u)) ok = 0;
+#ifdef HAS_BAR_MENU
     spectrum_set_bars(7u); /* unsupported values intentionally fall back to 32 */
     if (spectrum_num_bars() != 32u) {
         puts("unsupported bar count did not fall back to 32: FAIL");
         ok = 0;
     }
+#endif
 
     /* Include low/high frequencies, bin-centred and interpolated tones. */
     const float tests[] = {80.0f, 250.0f, 440.0f, 997.0f, 1000.0f,

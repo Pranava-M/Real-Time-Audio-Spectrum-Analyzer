@@ -14,7 +14,10 @@ for firmware in STM32F401_Spectrum_Analyzer_main_32bars.c main_with_bar_menu.c; 
   } > "$BUILD/spectrum.c"
   if [ ! -s "$BUILD/spectrum.c" ]; then echo "Could not find the spectrum module in $firmware"; exit 1; fi
   echo "== $firmware"
-  gcc -std=c99 -O2 -Wall -Wextra -Werror -o "$BUILD/spectrum_test" "$BUILD/spectrum_test.c" -lm
+  flags=()
+  # Only the menu firmware can change its bar count at run time.
+  if grep -q 'spectrum_set_bars' "$BUILD/spectrum.c"; then flags+=(-DHAS_BAR_MENU); fi
+  gcc -std=c99 -O2 -Wall -Wextra -Werror ${flags[@]+"${flags[@]}"} -o "$BUILD/spectrum_test" "$BUILD/spectrum_test.c" -lm
   "$BUILD/spectrum_test" || status=1
 done
 exit $status
