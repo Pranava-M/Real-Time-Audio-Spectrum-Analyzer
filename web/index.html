@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real-Time Audio Spectrum Analyzer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Real-time audio spectrum analyzer</h1>
+      <p id="setup">31 Hz to 8 kHz, the same range as the STM32 board</p>
+    </header>
+
+    <section class="instrument" aria-label="Analyzer">
+      <dl class="readouts">
+        <div><dt>Peak</dt><dd id="peak">– Hz</dd></div>
+        <div><dt>Level</dt><dd id="level">– %</dd></div>
+        <div><dt>RMS</dt><dd id="dbfs">– dBFS</dd></div>
+        <div id="clip" class="clip">CLIP</div>
+      </dl>
+      <canvas id="screen" role="img" aria-label="Live audio spectrum or waveform"></canvas>
+      <p id="status" role="status">Choose a source to start. Audio stays in this browser.</p>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <div class="row">
+        <button id="mic" class="source" type="button">Microphone</button>
+        <button id="file" class="source" type="button">Audio file</button>
+        <button id="tone" class="source" type="button">Test tone</button>
+        <button id="stop" type="button">Stop</button>
+        <input id="file-input" type="file" accept="audio/*" hidden>
+      </div>
+      <div class="row" id="tone-row" hidden>
+        <label for="tone-hz">Tone</label>
+        <input id="tone-hz" type="range" min="50" max="7900" step="10" value="1000">
+        <output id="tone-value" for="tone-hz">1000 Hz</output>
+      </div>
+      <div class="row">
+        <button id="mode" type="button" aria-keyshortcuts="M">Show waveform</button>
+        <button id="pause" type="button" aria-keyshortcuts="P">Pause</button>
+        <button id="grid" type="button" aria-keyshortcuts="G">Grid</button>
+        <span class="group">
+          <button id="gain-down" type="button" aria-label="Lower gain" aria-keyshortcuts="-">−</button>
+          <output id="gain">0 dB</output>
+          <button id="gain-up" type="button" aria-label="Raise gain" aria-keyshortcuts="+">+</button>
+        </span>
+        <label class="group">Bars
+          <select id="bars"><option>8</option><option>16</option><option selected>32</option></select>
+        </label>
+      </div>
+      <p class="keys">Keys: <kbd>M</kbd> waveform, <kbd>P</kbd> pause, <kbd>G</kbd> grid, <kbd>+</kbd> <kbd>-</kbd> gain</p>
+    </section>
+  </main>
+  <script src="spectrum.js"></script>
+  <script src="renderer.js"></script>
+  <script src="sources.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
