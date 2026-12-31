@@ -21,3 +21,12 @@ jobs:
         run: gcc --version
       - name: Run spectrum tests for both firmware variants
         run: bash tests/run.sh
+
+  web-tests:
+    name: Browser version tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run spectrum.js tests
+        run: node --test tests/*.test.js

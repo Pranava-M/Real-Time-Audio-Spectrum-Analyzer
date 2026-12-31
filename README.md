@@ -52,6 +52,26 @@ Sound → MAX4466 → PA1 (ADC1)
 | TFT SPI clock | 10.5 MHz |
 | Bluetooth | 9600 baud, 8N1 |
 
+## Browser version
+
+`web/` is the same analyzer as a web page, for trying it without the board. It uses the Web Audio
+API and plain JavaScript, with nothing to install or build.
+
+```bash
+python3 -m http.server 8000 --directory web
+```
+
+Open <http://localhost:8000> and choose **Microphone**, **Audio file** or **Test tone**. Browsers
+allow the microphone only on `localhost` or `https://`. Audio is processed in the page and is not
+uploaded.
+
+- 8, 16 or 32 logarithmic bars from 31 Hz to 8 kHz with peak-hold dots, or a 20 ms waveform.
+- Peak frequency, level in %, dBFS and a CLIP warning.
+- Keys `M`, `P`, `G`, `+` and `-` do the same as the Bluetooth commands.
+
+`web/spectrum.js` is a port of the firmware's `spectrum.c`. It runs at the sound card's rate, so it
+uses a longer FFT (2048 points at 44.1 or 48 kHz) to keep each bin at 31.25 Hz or finer.
+
 ## Hardware
 
 | Part | Purpose |
@@ -176,9 +196,16 @@ F=0440Hz L=063% B=00012357899875321000001233210000
 .
 ├── STM32F401_Spectrum_Analyzer_main_32bars.c   firmware, 32 bars (single file, paste into Keil)
 ├── main_with_bar_menu.c                        same firmware with an 8 / 16 / 32 bar menu
+├── web/                    browser version (open through a local server)
+│   ├── index.html, style.css
+│   ├── spectrum.js         FFT, bars and levels, ported from spectrum.c
+│   ├── renderer.js         bars and waveform drawing
+│   ├── sources.js          microphone, audio file and test tone
+│   └── app.js              controls and main loop
 ├── tests/
 │   ├── spectrum_test.c     host test for the FFT, bars and levels
-│   └── run.sh              builds the spectrum module from both firmware files and runs it
+│   ├── run.sh              builds the spectrum module from both firmware files and runs it
+│   └── web_spectrum.test.js  the same kind of checks for web/spectrum.js
 ├── Real-Time Audio Spectrum Analyzer on STM32F401 - Project Report.docx
 ├── schematic diagram.pdf
 └── state_diagram.pdf
@@ -194,7 +221,8 @@ The signal-processing module is tested on a PC using synthetic 12-bit ADC sample
 host regression suite runs against the spectrum implementation extracted from both firmware
 variants and checks:
 
-- 8-, 16-, and 32-bar layouts cover bins 1 through Nyquist without gaps or empty bars.
+- 32-bar layout, plus 8 and 16 bars in the menu firmware, covers bins 1 through Nyquist without
+  gaps or empty bars.
 - Low-, mid-, and high-frequency sine waves map to the expected bar and peak frequency.
 - Non-bin-centred tones exercise parabolic peak interpolation.
 - DC-offset removal and low-amplitude signal handling.
@@ -207,7 +235,13 @@ Run locally with Bash and GCC:
 bash tests/run.sh
 ```
 
-GitHub Actions runs the same command on pushes, pull requests, and manual workflow dispatch.
+The browser version's tests need Node.js 20 or newer:
+
+```bash
+node --test tests/*.test.js
+```
+
+GitHub Actions runs both commands on pushes, pull requests, and manual workflow dispatch.
 These host tests validate signal processing; physical checks of ADC timing, the TFT, Bluetooth,
 buttons, and LEDs still require the STM32 hardware. See [Hardware](#hardware) and
 [Troubleshooting](#troubleshooting) before performing board-level validation.
